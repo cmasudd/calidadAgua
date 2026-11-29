@@ -19,10 +19,10 @@ LVAG-02,2026-11-24 14:06:37,senal_csq,25
 LVAG-02,2026-11-24 14:06:37,temperatura_aire_c,27.4
 LVAG-02,2026-11-24 14:06:37,humedad_aire_pct,49.42
 LVAG-02,2026-11-24 14:06:37,temperatura_sistema_c,31
-LVAG-05,2026-11-28 09:16:42,distancia_agua_m,0
-LVAG-05,2026-11-28 09:16:42,profundidad_m,0
-LVAG-05,2026-11-28 09:16:42,voltaje_v,8.16
-LVAG-05,2026-11-28 09:16:42,senal_csq,31
-LVAG-05,2026-11-28 09:16:42,temperatura_aire_c,28.72
-LVAG-05,2026-11-28 09:16:42,humedad_aire_pct,55.52
-LVAG-05,2026-11-28 09:16:42,temperatura_sistema_c,32.75
+LVAG-05,2026-11-28 21:16:53,distancia_agua_m,0
+LVAG-05,2026-11-28 21:16:53,profundidad_m,0
+LVAG-05,2026-11-28 21:16:53,voltaje_v,8.24
+LVAG-05,2026-11-28 21:16:53,senal_csq,29
+LVAG-05,2026-11-28 21:16:53,temperatura_aire_c,20.19
+LVAG-05,2026-11-28 21:16:53,humedad_aire_pct,72.27
+LVAG-05,2026-11-28 21:16:53,temperatura_sistema_c,20.25
