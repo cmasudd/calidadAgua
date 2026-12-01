@@ -1,3 +1,4 @@
 fecha,ph,conductividad_us_cm,temperatura_agua_c,oxigeno_disuelto_mg_l,distancia_agua_m,profundidad_m,temperatura_aire_c,humedad_aire_pct,temperatura_sistema_c,voltaje_v,senal_csq
 2026-12-01 00:08:10,8.84,1452,23.69,,,,,,24.75,11.66,18
 2026-12-01 01:14:08,8.84,1446,23.38,,,,,,23.75,11.66,18
+2026-12-01 02:20:08,8.85,1436,23.06,,,,,,23.25,11.64,9
