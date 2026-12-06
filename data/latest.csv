@@ -5,10 +5,10 @@ AGUA-02,2026-12-06 09:26:42,temperatura_agua_c,19.38
 AGUA-02,2026-12-06 09:26:42,voltaje_v,11.14
 AGUA-02,2026-12-06 09:26:42,senal_csq,16
 AGUA-02,2026-12-06 09:26:42,temperatura_sistema_c,23
-LVAG-05,2026-12-06 05:25:11,distancia_agua_m,0
-LVAG-05,2026-12-06 05:25:11,profundidad_m,0
-LVAG-05,2026-12-06 05:25:11,voltaje_v,8.34
-LVAG-05,2026-12-06 05:25:11,senal_csq,31
-LVAG-05,2026-12-06 05:25:11,temperatura_aire_c,14.01
-LVAG-05,2026-12-06 05:25:11,humedad_aire_pct,84.93
-LVAG-05,2026-12-06 05:25:11,temperatura_sistema_c,13.75
+LVAG-05,2026-12-06 09:25:08,distancia_agua_m,0
+LVAG-05,2026-12-06 09:25:08,profundidad_m,0
+LVAG-05,2026-12-06 09:25:08,voltaje_v,8.38
+LVAG-05,2026-12-06 09:25:08,senal_csq,31
+LVAG-05,2026-12-06 09:25:08,temperatura_aire_c,24.66
+LVAG-05,2026-12-06 09:25:08,humedad_aire_pct,57.37
+LVAG-05,2026-12-06 09:25:08,temperatura_sistema_c,29
