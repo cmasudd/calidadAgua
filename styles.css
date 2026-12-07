@@ -119,8 +119,15 @@
 }
 .site-status { display: block; color: var(--muted); font: 600 12px/1.5 Inter, Arial, sans-serif; }
 .site-status:empty { display: none; }
+.actions { flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.download-option { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; cursor: pointer; }
+.download-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--ocean); }
+.download-option small { display: block; color: var(--muted); font-weight: 400; }
+#download-status { color: var(--muted); }
+#download-status:empty { display: none; }
 @media (max-width: 800px) {
   .intro { padding-top: 22px; }
   .site-carousel figure { flex-basis: clamp(205px, 67%, 280px); height: auto; }
   .site-carousel img { height: 174px; }
+  .actions { align-items: stretch; }
 }

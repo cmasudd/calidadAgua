@@ -204,8 +204,58 @@ async function refreshLive() {
 function csvText(rows){let keys=Object.keys(rows[0]||{});return keys.join(',')+'\n'+rows.map(r=>keys.map(k=>r[k]??'').join(',')).join('\n')}
 function saveBlob(name,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function download(name,rows){saveBlob(name,new Blob(['\ufeff'+csvText(rows)],{type:'text/csv'}))}
-async function downloadSelection(){if(!confirm('Datos preliminares con incertidumbre y posibles correcciones. El licenciamiento abierto propuesto continúa en revisión. ¿Deseas descargar?'))return;let s=stations[selected],rows=(await rowsFor(s,$('period-select').value)).map(r=>({estacion:s.code,...r}));if(rows.length)download(`${s.code}_${$('period-select').value}.csv`,rows)}
-async function downloadAll(){if(!confirm('Descargarás un ZIP con un CSV independiente por estación. Los datos son preliminares y el licenciamiento propuesto continúa en revisión. ¿Deseas continuar?'))return;let button=$('download-all');button.disabled=true;button.textContent='Preparando ZIP…';try{let zip=new JSZip();for(let s of stations){let rows=(await rowsFor(s,'all')).map(r=>({estacion:s.code,...r}));if(rows.length)zip.file(`${s.code}.csv`,'\ufeff'+csvText(rows))}let blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});saveBlob('calidad_agua_por_estacion.zip',blob)}finally{button.disabled=false;button.textContent='Descargar todos por estación (.zip)'}}
+
+async function downloadSelection() {
+  const station = stations[selected];
+  const period = $('period-select').value;
+  const rows = (await rowsFor(station, period)).map(row => ({estacion: station.code, ...row}));
+  if (rows.length) download(`${station.code}_${period}.csv`, rows);
+  return rows.length > 0;
+}
+
+async function downloadAll() {
+  const zip = new JSZip();
+  for (const station of stations) {
+    const rows = (await rowsFor(station, 'all')).map(row => ({estacion: station.code, ...row}));
+    if (rows.length) zip.file(`${station.code}.csv`, '\ufeff' + csvText(rows));
+  }
+  if (!Object.keys(zip.files).length) return false;
+  const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
+  saveBlob('calidad_agua_por_estacion.zip', blob);
+  return true;
+}
+
+function updateDownloadLabel() {
+  $('download-data').textContent = $('download-all-stations').checked
+    ? 'Descargar todas las estaciones (ZIP)' : 'Descargar selección (CSV)';
+  $('download-status').textContent = '';
+}
+
+async function downloadData() {
+  const option = $('download-all-stations');
+  const button = $('download-data');
+  const status = $('download-status');
+  const allStations = option.checked;
+  const notice = allStations
+    ? 'Descargarás el historial completo en un ZIP con un CSV por estación. '
+    : '';
+  if (!confirm(notice + 'Datos preliminares. El licenciamiento propuesto continúa en revisión. ¿Deseas descargar?')) return;
+  option.disabled = button.disabled = true;
+  status.textContent = '';
+  button.textContent = allStations ? 'Preparando ZIP…' : 'Preparando CSV…';
+  let message = '';
+  try {
+    const downloaded = await (allStations ? downloadAll() : downloadSelection());
+    if (!downloaded) message = 'No hay datos para descargar en esta selección.';
+  } catch (error) {
+    console.error('Descarga de datos', error);
+    message = 'No se pudo preparar la descarga. Vuelve a intentarlo.';
+  } finally {
+    option.disabled = button.disabled = false;
+    updateDownloadLabel();
+    status.textContent = message;
+  }
+}
 async function getFile(path, format) {
   const response = await fetch(path + '?v=' + Date.now());
   if (!response.ok) throw Error(response.status);
@@ -245,6 +295,9 @@ async function init() {
   setupMap();
   updateStationStatus();
   choose(0, false);
+  $('download-all-stations').checked = false;
+  $('download-all-stations').disabled = $('download-data').disabled = false;
+  updateDownloadLabel();
   const missingDates = stations.filter(station => !latestDate(station));
   await Promise.allSettled(missingDates.map(async station => {
     for (const [, paths] of Object.entries(station.months).sort().reverse()) {
@@ -279,8 +332,8 @@ window.addEventListener('resize', updateStationArrows);
 $('station-select').onchange = event => choose(+event.target.value);
 $('variable-select').onchange = renderStation;
 $('period-select').onchange = renderStation;
-$('download-selection').onclick = downloadSelection;
-$('download-all').onclick = downloadAll;
+$('download-all-stations').onchange = updateDownloadLabel;
+$('download-data').onclick = downloadData;
 $('photos-prev').onclick = () => scrollCarousel('site-carousel', -1);
 $('photos-next').onclick = () => scrollCarousel('site-carousel', 1);
 $('stations-prev').onclick = () => scrollCarousel('station-list', -1);

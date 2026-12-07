@@ -5,7 +5,7 @@
   <meta name="description" content="Mediciones de calidad y nivel de agua del Centro C+ UDD en la Región Metropolitana, Mantagua y el Biobío">
   <title>Monitoreo de Calidad de Agua C+</title>
   <link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=mapa-debajo">
+  <link rel="stylesheet" href="styles.css?v=descargas">
   <link rel="stylesheet" href="mobile.css?v=mapa-debajo">
   <style>[hidden]{display:none!important}</style>
 </head>
@@ -55,10 +55,17 @@
       <p id="historical-note" class="station-note" hidden></p>
       <div class="metric-row"><article class="metric"><span>Último valor</span><strong id="last-value">—</strong><small id="last-time">—</small></article><article class="metric"><span>Disponibilidad</span><strong id="availability">—</strong><small id="record-count">—</small></article></div>
       <div class="chart-wrap"><canvas id="chart"></canvas><div id="chart-empty" hidden>Sin datos válidos para esta selección.</div></div>
-      <div class="actions"><button id="download-selection">Descargar selección CSV</button><button id="download-all" class="secondary">Descargar todos por estación (.zip)</button></div>
+      <div class="actions">
+        <label class="download-option">
+          <input id="download-all-stations" type="checkbox" autocomplete="off" disabled>
+          <span>Todas las estaciones <small>Historial completo</small></span>
+        </label>
+        <button id="download-data" type="button" disabled>Descargar selección (CSV)</button>
+      </div>
+      <p id="download-status" role="status"></p>
     </section>
     <section class="method"><div><span class="kicker">SOBRE LOS DATOS</span><h2>Mediciones preliminares</h2></div><div><p>Aquí se reúnen series de calidad y nivel de agua, incluidas las de cuatro estaciones piloto del Biobío. Las variables disponibles dependen de los sensores de cada estación.</p><p>Las series pueden contener interrupciones, incertidumbre o correcciones. La distancia al agua y la profundidad son mediciones de sus respectivos sensores y no constituyen por sí solas una cota de nivel comparable entre lugares.</p></div></section>
   </main>
   <footer><img src="documentacion/Ingenieria.png" alt="Facultad de Ingeniería UDD"><p>Centro C+ · Universidad del Desarrollo</p><p>Datos y licenciamiento propuestos en revisión. <a href="LICENCIAMIENTO_PROPUESTO.md">Ver detalles</a></p></footer>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js?v=mapa-debajo"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js?v=descargas"></script>
 </body></html>
