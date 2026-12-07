@@ -37,15 +37,19 @@ licencias propuestas.
   las estaciones con lecturas de las últimas 24 horas.
 - El publicador local reconstruye el mes vigente y publica cambios una vez por
   hora.
-- La descarga total entrega un ZIP con un CSV separado y nombrado por estación.
+- La descarga de una estación puede incluir todas sus variables o solo la
+  seleccionada. La descarga total entrega el historial en un ZIP, con un CSV
+  por estación o con CSV separados por variable dentro de cada estación.
 
 Las variables de nivel incluyen distancia al agua, profundidad, temperatura y
 humedad del aire. Los valores son mediciones preliminares de cada sensor; no
 representan por sí solos una cota de nivel comparable entre lugares.
 
-Los períodos de 24 horas y 7 días muestran las mediciones individuales. En 30
-días y en todo el histórico, la línea corresponde al promedio diario y la banda
-representa el mínimo y máximo de cada día.
+El gráfico abre con todo el historial disponible. Los períodos de 24 horas,
+7 días y 30 días terminan en la última lectura válida de la variable seleccionada.
+En 24 horas y 7 días se muestran las mediciones individuales. En 30 días y en
+todo el historial, la línea representa el promedio diario y la banda muestra
+el mínimo y máximo de cada día.
 
 ## Exportación manual
 

@@ -9,6 +9,7 @@ const $=id=>document.getElementById(id), num=v=>{let n=parseFloat(v);return Numb
 function csv(text){let lines=text.trim().split(/\r?\n/);if(lines.length<2)return[];let h=lines.shift().split(',');return lines.map(line=>{let c=line.split(','),o={};h.forEach((k,i)=>o[k]=c[i]||'');return o})}
 const DAY = 86_400_000;
 const PERIOD_DAYS = {'24h': 1, '7d': 7, '30d': 30};
+const FULL_HISTORY = {from: -Infinity, to: Infinity};
 const santiagoClock = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'medium',
 });
@@ -70,9 +71,6 @@ function setupMap() {
 
 function choose(index, openMarker = true) {
   const station = stations[index];
-  if (station.pilot !== stations[selected].pilot) {
-    $('period-select').value = station.pilot ? 'all' : '30d';
-  }
   selected = index;
   $('station-select').value = index;
   for (const [site, marker] of Object.entries(markerBySite)) {
@@ -101,18 +99,11 @@ function latestDate(station) {
     .filter(Boolean).sort().at(-1);
 }
 
-function cutoffFor(station, period) {
-  if (period === 'all') return -Infinity;
-  const base = station.pilot ? latestDate(station) : manifest.updated_at || latestDate(station);
-  return clockTime(base) - PERIOD_DAYS[period] * DAY;
-}
-
-function pathsFor(station, period) {
-  const cutoff = cutoffFor(station, period);
+function pathsFor(station, {from, to}) {
   return Object.entries(station.months ?? {}).sort()
     .filter(([month]) => {
       const [year, number] = month.split('-').map(Number);
-      return period === 'all' || Date.UTC(year, number, 1) > cutoff;
+      return Date.UTC(year, number, 1) > from && Date.UTC(year, number - 1, 1) <= to;
     }).flatMap(([, paths]) => paths);
 }
 
@@ -128,20 +119,135 @@ async function rowsAt(path) {
   return cache[path];
 }
 
-async function rowsFor(station, period) {
-  const cutoff = cutoffFor(station, period);
-  const files = await Promise.all(pathsFor(station, period).map(rowsAt));
-  return files.flat().filter(row => clockTime(row.fecha) >= cutoff)
+async function periodFor(station, key, period) {
+  if (period === 'all') return FULL_HISTORY;
+  let last = latest[station.code]?.[key]?.fecha ?? '';
+  for (const [month, paths] of Object.entries(station.months ?? {}).sort().reverse()) {
+    if (last.slice(0, 7) > month) break;
+    const files = await Promise.all(paths.map(rowsAt));
+    for (const row of files.flat()) {
+      if (row.fecha > last && num(row[key]) !== null) last = row.fecha;
+    }
+    if (last.slice(0, 7) >= month) break;
+  }
+  const to = clockTime(last);
+  return {from: to - PERIOD_DAYS[period] * DAY, to};
+}
+
+async function rowsFor(station, {from, to} = FULL_HISTORY) {
+  const files = await Promise.all(pathsFor(station, {from, to}).map(rowsAt));
+  return files.flat().filter(row => {
+    const time = clockTime(row.fecha);
+    return time >= from && time <= to;
+  })
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
-function fillVariables(s){let sel=$('variable-select'),current=sel.value;sel.innerHTML='';s.variables.forEach(k=>{if(VARS[k])sel.add(new Option(VARS[k].label,k))});if(s.variables.includes(current))sel.value=current;else if(s.code.startsWith('LVAG'))sel.value='profundidad_m'}
-function chartData(points,period,color,label){if(period==='24h'||period==='7d')return{labels:points.map(p=>p.x),datasets:[{label:'Mediciones',data:points.map(p=>p.y),borderColor:color,backgroundColor:color+'18',fill:true,pointRadius:points.length>180?0:2,tension:.18}],daily:false};let groups={};points.forEach(p=>{let day=p.x.slice(0,10);(groups[day]??=[]).push(p.y)});let days=Object.keys(groups).sort(),avg=days.map(day=>groups[day].reduce((a,b)=>a+b,0)/groups[day].length),mins=days.map(day=>Math.min(...groups[day])),maxs=days.map(day=>Math.max(...groups[day]));return{labels:days,daily:true,datasets:[{label:'Mínimo diario',data:mins,borderColor:'transparent',pointRadius:0,fill:false},{label:'Rango diario',data:maxs,borderColor:'transparent',backgroundColor:color+'2b',pointRadius:0,fill:'-1'},{label:'Promedio diario',data:avg,borderColor:color,backgroundColor:'transparent',pointRadius:avg.length>100?0:2,tension:.18,borderWidth:2}]}}
-async function renderStation(){let version=++renderVersion,s=stations[selected];$('station-title').textContent=s.name;$('station-context').textContent = stationDescription(s);
-const note = $('historical-note');
-note.hidden = !s.pilot;
-note.textContent = s.pilot ? 'Piloto finalizado · Ubicación aproximada. Los períodos se cuentan desde la última lectura del piloto.' : '';
-fillVariables(s);let key=$('variable-select').value,period=$('period-select').value,v=VARS[key];if(!v){$('chart-empty').hidden=false;$('chart-empty').textContent='Aún no hay variables disponibles para esta estación.';return}try{let rows=await rowsFor(s,period);if(version!==renderVersion)return;let points=rows.map(r=>({x:r.fecha,y:num(r[key])})).filter(p=>p.y!==null),live=latest[s.code]?.[key],cut=cutoffFor(s,period);if(live&&clockTime(live.fecha)>=cut&&!points.some(p=>p.x===live.fecha))points.push({x:live.fecha,y:live.valor});points.sort((a,b)=>a.x.localeCompare(b.x));let last=points.at(-1),display=chartData(points,period,v.color,v.label);$('last-value').textContent=last?`${last.y.toLocaleString('es-CL',{maximumFractionDigits:2})} ${v.unit}`:'—';$('last-time').textContent=last?new Date(clockTime(last.x)).toLocaleString('es-CL',{timeZone:'UTC'}):'Sin medición válida';$('availability').textContent=points.length?'Con datos':'Sin datos';$('record-count').textContent=`${points.length.toLocaleString('es-CL')} observaciones válidas`;$('chart-empty').hidden=!!points.length;if(chart)chart.destroy();chart=new Chart($('chart'),{type:'line',data:{labels:display.labels,datasets:display.datasets},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:'category',ticks:{maxTicksLimit:8,callback(i){let raw=display.labels[i];return raw?new Date(clockTime(raw.length===10?raw+'T00:00:00':raw)).toLocaleDateString('es-CL',{timeZone:'UTC'}):''}},grid:{display:false}},y:{title:{display:true,text:v.unit}}},plugins:{legend:{display:display.daily,labels:{filter:item=>item.text!=='Mínimo diario'}},title:{display:true,text:display.daily?'Promedio diario y rango mínimo–máximo':'Mediciones individuales'},tooltip:{callbacks:{title(items){let raw=items[0].label;return new Date(clockTime(raw.length===10?raw+'T00:00:00':raw)).toLocaleString('es-CL',{timeZone:'UTC'})}}}}}})}catch(e){console.error(e);$('chart-empty').hidden=false;$('chart-empty').textContent='No fue posible cargar los datos.'}}
+function fillVariables(station) {
+  const select = $('variable-select');
+  const current = select.value;
+  const supported = station.variables.filter(key => VARS[key]);
+  if (select.options.length === supported.length &&
+      supported.every((key, index) => select.options[index].value === key)) return;
+  select.replaceChildren(...supported.map(key => new Option(VARS[key].label, key)));
+  if (supported.includes(current)) select.value = current;
+  else if (supported.includes('profundidad_m')) select.value = 'profundidad_m';
+}
+function chartData(points,period,color){if(period==='24h'||period==='7d')return{labels:points.map(p=>p.x),datasets:[{label:'Mediciones',data:points.map(p=>p.y),borderColor:color,backgroundColor:color+'18',fill:true,pointRadius:points.length>180?0:2,tension:.18}],daily:false};let groups={};points.forEach(p=>{let day=p.x.slice(0,10);(groups[day]??=[]).push(p.y)});let days=Object.keys(groups).sort(),avg=days.map(day=>groups[day].reduce((a,b)=>a+b,0)/groups[day].length),mins=days.map(day=>Math.min(...groups[day])),maxs=days.map(day=>Math.max(...groups[day]));return{labels:days,daily:true,datasets:[{label:'Mínimo diario',data:mins,borderColor:'transparent',pointRadius:0,fill:false},{label:'Rango diario',data:maxs,borderColor:'transparent',backgroundColor:color+'2b',pointRadius:0,fill:'-1'},{label:'Promedio diario',data:avg,borderColor:color,backgroundColor:'transparent',pointRadius:avg.length>100?0:2,tension:.18,borderWidth:2}]}}
+function showPlotMessage(message) {
+  if (chart) {
+    chart.destroy();
+    chart = undefined;
+  }
+  $('last-value').textContent = '—';
+  $('last-time').textContent = '—';
+  $('availability').textContent = '—';
+  $('record-count').textContent = '';
+  $('period-note').hidden = true;
+  $('chart-empty').textContent = message;
+  $('chart-empty').hidden = false;
+}
+
+async function renderStation() {
+  const version = ++renderVersion;
+  const station = stations[selected];
+  $('station-title').textContent = station.name;
+  $('station-context').textContent = stationDescription(station);
+  $('historical-note').hidden = !station.pilot;
+  $('historical-note').textContent = 'Piloto finalizado · Ubicación aproximada';
+  fillVariables(station);
+  const key = $('variable-select').value;
+  const period = $('period-select').value;
+  const variable = VARS[key];
+  if (!variable) {
+    showPlotMessage('Aún no hay variables disponibles para esta estación.');
+    return;
+  }
+
+  try {
+    const range = await periodFor(station, key, period);
+    const rows = await rowsFor(station, range);
+    if (version !== renderVersion) return;
+    const points = rows.map(row => ({x: row.fecha, y: num(row[key])})).filter(point => point.y !== null);
+    const live = latest[station.code]?.[key];
+    const liveTime = clockTime(live?.fecha);
+    if (liveTime >= range.from && liveTime <= range.to && !points.some(point => point.x === live.fecha)) {
+      points.push({x: live.fecha, y: live.valor});
+      points.sort((a, b) => a.x.localeCompare(b.x));
+    }
+    const last = points.at(-1);
+    if (!last) {
+      showPlotMessage('No hay lecturas válidas para esta variable.');
+      $('availability').textContent = 'Sin datos';
+      return;
+    }
+
+    const start = period === 'all' ? clockTime(points[0].x) : range.from;
+    const end = period === 'all' ? clockTime(last.x) : range.to;
+    $('period-note').textContent = `Del ${dateLabel.format(start)} al ${dateLabel.format(end)}` +
+      (period === 'all' ? ' · Todo el historial disponible' : ' · Período hasta la última lectura de esta variable');
+    $('period-note').hidden = false;
+    $('last-value').textContent = `${last.y.toLocaleString('es-CL', {maximumFractionDigits: 2})} ${variable.unit}`;
+    $('last-time').textContent = new Date(clockTime(last.x)).toLocaleString('es-CL', {timeZone: 'UTC'});
+    $('availability').textContent = 'Con datos';
+    $('record-count').textContent = `${points.length.toLocaleString('es-CL')} observaciones válidas`;
+    $('chart-empty').hidden = true;
+    if (chart) chart.destroy();
+    const display = chartData(points, period, variable.color);
+    chart = new Chart($('chart'), {
+      type: 'line',
+      data: {labels: display.labels, datasets: display.datasets},
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            type: 'category',
+            ticks: {maxTicksLimit: 8, callback(index) {
+              const label = display.labels[index];
+              return label ? dateLabel.format(clockTime(display.daily ? label + 'T00:00:00' : label)) : '';
+            }},
+            grid: {display: false},
+          },
+          y: {title: {display: true, text: variable.unit}},
+        },
+        plugins: {
+          legend: {display: display.daily, labels: {filter: item => item.text !== 'Mínimo diario'}},
+          title: {display: true, text: display.daily ? 'Promedio diario y rango mínimo–máximo' : 'Mediciones individuales'},
+          tooltip: {callbacks: {title(items) {
+            const label = items[0].label;
+            return display.daily ? dateLabel.format(clockTime(label + 'T00:00:00'))
+              : new Date(clockTime(label)).toLocaleString('es-CL', {timeZone: 'UTC'});
+          }}},
+        },
+      },
+    });
+  } catch (error) {
+    if (version !== renderVersion) return;
+    console.error(error);
+    showPlotMessage('No fue posible cargar los datos.');
+  }
+}
 function cleanLive(key,value,type){value=num(value);if(value===null)return null;if(key==='ph'&&(value<=0||value>=14))return null;if(key==='conductividad_us_cm'&&value<=0)return null;if(key==='temperatura_agua_c'&&type==='AGUA'&&(value<=0||value>60))return null;if(key==='temperatura_sistema_c'&&(value<=-30||value>85))return null;if(key==='temperatura_aire_c'&&(value<=-30||value>60))return null;if(key==='humedad_aire_pct'&&(value<0||value>100))return null;if((key==='distancia_agua_m'||key==='profundidad_m')&&(value<0||value>100))return null;return value}
 function stationDescription(station) {
   return station.pilot ? station.context : station.name.split(' · ').at(-1).replace(/^./, c => c.toUpperCase());
@@ -205,53 +311,78 @@ function csvText(rows){let keys=Object.keys(rows[0]||{});return keys.join(',')+'
 function saveBlob(name,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function download(name,rows){saveBlob(name,new Blob(['\ufeff'+csvText(rows)],{type:'text/csv'}))}
 
-async function downloadSelection() {
+function exportRows(station, rows, key) {
+  if (!key) return rows.map(row => ({estacion: station.code, ...row}));
+  return rows.filter(row => num(row[key]) !== null)
+    .map(row => ({estacion: station.code, fecha: row.fecha, [key]: row[key]}));
+}
+
+async function downloadSelection(byVariable) {
   const station = stations[selected];
+  const key = $('variable-select').value;
   const period = $('period-select').value;
-  const rows = (await rowsFor(station, period)).map(row => ({estacion: station.code, ...row}));
-  if (rows.length) download(`${station.code}_${period}.csv`, rows);
+  if (byVariable && !key) return false;
+  const range = await periodFor(station, key, period);
+  const rows = exportRows(station, await rowsFor(station, range), byVariable ? key : '');
+  if (rows.length) {
+    const name = byVariable ? `${station.code}_${key}` : station.code;
+    download(`${name}_${period}.csv`, rows);
+  }
   return rows.length > 0;
 }
 
-async function downloadAll() {
+async function downloadAll(byVariable) {
   const zip = new JSZip();
   for (const station of stations) {
-    const rows = (await rowsFor(station, 'all')).map(row => ({estacion: station.code, ...row}));
-    if (rows.length) zip.file(`${station.code}.csv`, '\ufeff' + csvText(rows));
+    const rows = await rowsFor(station);
+    if (byVariable) {
+      for (const key of station.variables) {
+        const samples = exportRows(station, rows, key);
+        if (samples.length) zip.file(`${station.code}/${key}.csv`, '\ufeff' + csvText(samples));
+      }
+    } else if (rows.length) {
+      zip.file(`${station.code}.csv`, '\ufeff' + csvText(exportRows(station, rows)));
+    }
   }
   if (!Object.keys(zip.files).length) return false;
   const blob = await zip.generateAsync({type: 'blob', compression: 'DEFLATE'});
-  saveBlob('calidad_agua_por_estacion.zip', blob);
+  saveBlob(byVariable ? 'calidad_agua_por_variable.zip' : 'calidad_agua_por_estacion.zip', blob);
   return true;
 }
 
 function updateDownloadLabel() {
-  $('download-data').textContent = $('download-all-stations').checked
-    ? 'Descargar todas las estaciones (ZIP)' : 'Descargar selección (CSV)';
+  const allStations = $('download-all-stations').checked;
+  const byVariable = $('download-by-variable').checked;
+  $('download-variable-label').textContent = allStations
+    ? 'Un CSV por variable' : 'Solo la variable seleccionada';
+  $('download-data').textContent = allStations ? 'Descargar todas las estaciones (ZIP)'
+    : byVariable ? 'Descargar variable (CSV)' : 'Descargar estación (CSV)';
   $('download-status').textContent = '';
 }
 
 async function downloadData() {
   const option = $('download-all-stations');
+  const variable = $('download-by-variable');
   const button = $('download-data');
   const status = $('download-status');
   const allStations = option.checked;
+  const byVariable = variable.checked;
   const notice = allStations
-    ? 'Descargarás el historial completo en un ZIP con un CSV por estación. '
+    ? `Descargarás el historial completo en un ZIP con ${byVariable ? 'un CSV por variable en cada estación' : 'un CSV por estación'}. `
     : '';
   if (!confirm(notice + 'Datos preliminares. El licenciamiento propuesto continúa en revisión. ¿Deseas descargar?')) return;
-  option.disabled = button.disabled = true;
+  option.disabled = variable.disabled = button.disabled = true;
   status.textContent = '';
   button.textContent = allStations ? 'Preparando ZIP…' : 'Preparando CSV…';
   let message = '';
   try {
-    const downloaded = await (allStations ? downloadAll() : downloadSelection());
+    const downloaded = await (allStations ? downloadAll(byVariable) : downloadSelection(byVariable));
     if (!downloaded) message = 'No hay datos para descargar en esta selección.';
   } catch (error) {
     console.error('Descarga de datos', error);
     message = 'No se pudo preparar la descarga. Vuelve a intentarlo.';
   } finally {
-    option.disabled = button.disabled = false;
+    option.disabled = variable.disabled = button.disabled = false;
     updateDownloadLabel();
     status.textContent = message;
   }
@@ -296,7 +427,8 @@ async function init() {
   updateStationStatus();
   choose(0, false);
   $('download-all-stations').checked = false;
-  $('download-all-stations').disabled = $('download-data').disabled = false;
+  $('download-by-variable').checked = false;
+  $('download-all-stations').disabled = $('download-by-variable').disabled = $('download-data').disabled = false;
   updateDownloadLabel();
   const missingDates = stations.filter(station => !latestDate(station));
   await Promise.allSettled(missingDates.map(async station => {
@@ -333,6 +465,7 @@ $('station-select').onchange = event => choose(+event.target.value);
 $('variable-select').onchange = renderStation;
 $('period-select').onchange = renderStation;
 $('download-all-stations').onchange = updateDownloadLabel;
+$('download-by-variable').onchange = updateDownloadLabel;
 $('download-data').onclick = downloadData;
 $('photos-prev').onclick = () => scrollCarousel('site-carousel', -1);
 $('photos-next').onclick = () => scrollCarousel('site-carousel', 1);
