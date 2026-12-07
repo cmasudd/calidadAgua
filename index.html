@@ -5,7 +5,7 @@
   <meta name="description" content="Mediciones de calidad y nivel de agua del Centro C+ UDD en la Región Metropolitana, Mantagua y el Biobío">
   <title>Monitoreo de Calidad de Agua C+</title>
   <link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=descargas">
+  <link rel="stylesheet" href="styles.css?v=tipos-de-datos">
   <link rel="stylesheet" href="mobile.css?v=mapa-debajo">
   <style>[hidden]{display:none!important}</style>
 </head>
@@ -51,11 +51,30 @@
       </div>
     </section>
     <section class="panel">
-      <div class="panel-head"><div><span class="kicker">DATOS DE LA ESTACIÓN</span><h2 id="station-title">—</h2><p id="station-context">—</p></div><div class="controls"><label>Estación<select id="station-select"></select></label><label>Variable<select id="variable-select"></select></label><label>Período<select id="period-select" aria-describedby="period-note"><option value="all" selected>Todo el historial</option><option value="24h">24 horas disponibles</option><option value="7d">7 días disponibles</option><option value="30d">30 días disponibles</option></select></label></div></div>
+      <div class="panel-head"><div><span class="kicker">DATOS DE LA ESTACIÓN</span><h2 id="station-title">—</h2><p id="station-context">—</p></div><div class="controls"><label>Estación<select id="station-select"></select></label><label>Período<select id="period-select" aria-describedby="period-note"><option value="all" selected>Todo el historial</option><option value="24h">24 horas disponibles</option><option value="7d">7 días disponibles</option><option value="30d">30 días disponibles</option></select></label></div></div>
       <p id="historical-note" class="station-note" hidden></p>
+      <fieldset class="variable-picker">
+        <legend>Datos disponibles en esta estación</legend>
+        <p>Elige un dato para ver su evolución. Según la estación, puedes consultar calidad y nivel del agua, condiciones del aire o estado del equipo.</p>
+        <div id="variable-options" class="variable-options"></div>
+      </fieldset>
       <p id="period-note" class="station-note" hidden></p>
       <div class="metric-row"><article class="metric"><span>Último valor</span><strong id="last-value">—</strong><small id="last-time">—</small></article><article class="metric"><span>Disponibilidad</span><strong id="availability">—</strong><small id="record-count">—</small></article></div>
       <div class="chart-wrap"><canvas id="chart"></canvas><div id="chart-empty" hidden>Sin datos válidos para esta selección.</div></div>
+      <details id="measurement-table" class="measurement-table" hidden>
+        <summary id="measurement-summary">Ver lecturas individuales</summary>
+        <div class="measurement-scroll">
+          <table aria-label="Lecturas de la variable seleccionada">
+            <thead><tr><th scope="col">Fecha y hora de Chile</th><th id="measurement-label" scope="col">Valor</th></tr></thead>
+            <tbody id="measurement-rows"></tbody>
+          </table>
+        </div>
+        <div class="measurement-pages">
+          <button id="measurement-prev" type="button" class="secondary">Anterior</button>
+          <p id="measurement-range" role="status"></p>
+          <button id="measurement-next" type="button" class="secondary">Siguiente</button>
+        </div>
+      </details>
       <div class="actions">
         <label class="download-option">
           <input id="download-all-stations" type="checkbox" autocomplete="off" disabled>
@@ -72,5 +91,5 @@
     <section class="method"><div><span class="kicker">SOBRE LOS DATOS</span><h2>Mediciones preliminares</h2></div><div><p>Aquí se reúnen series de calidad y nivel de agua, incluidas las de cuatro estaciones piloto del Biobío. Las variables disponibles dependen de los sensores de cada estación.</p><p>Las series pueden contener interrupciones, incertidumbre o correcciones. La distancia al agua y la profundidad son mediciones de sus respectivos sensores y no constituyen por sí solas una cota de nivel comparable entre lugares.</p></div></section>
   </main>
   <footer><img src="documentacion/Ingenieria.png" alt="Facultad de Ingeniería UDD"><p>Centro C+ · Universidad del Desarrollo</p><p>Datos y licenciamiento propuestos en revisión. <a href="LICENCIAMIENTO_PROPUESTO.md">Ver detalles</a></p></footer>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js?v=historial-completo"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js?v=tipos-de-datos"></script>
 </body></html>

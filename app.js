@@ -4,12 +4,17 @@ const LIVE_FIELDS={
  'AGUA':{ph:'ENV-20-pH [pH ambiental (pH)]',conductividad_us_cm:'ENV-20-EC-K1.0 [Electroconductividad (uS/cm)]',temperatura_agua_c:'DS18B20 [Grados celcius (°C)]',oxigeno_disuelto_mg_l:'ENV-40-DOX [Oxígeno Disuelto (mg/L)]',temperatura_sistema_c:'DS3231 [Grados celcius (°C)]',voltaje_v:'Divisor de Voltaje [Voltaje (V)]',senal_csq:'SIM7600G [Intensidad señal telefónica (Adimensional)]'},
  'URA':{ph:'CWT-BL-PH(T)-S [pH ambiental (pH)]',conductividad_us_cm:'CWT-BL-EC-15K-S [Electroconductividad (uS/cm)]',temperatura_agua_c:'CWT-BL-PH(T)-S [Grados celcius (°C)]',temperatura_sistema_c:'DS3231 [Grados celcius (°C)]',voltaje_v:'Divisor de Voltaje [Voltaje (V)]',senal_csq:'SIM7600G [Intensidad señal telefónica (Adimensional)]'},
  'LVAG':{distancia_agua_m:'A01NYUB [Distancia (m)]',profundidad_m:'LIQ-136 [Profundidad (m)]',temperatura_aire_c:'SHT40 [Grados celcius (°C)]',humedad_aire_pct:'SHT40 [Humedad (%)]',temperatura_sistema_c:'DS3231 [Grados celcius (°C)]',voltaje_v:'Divisor de Voltaje [Voltaje (V)]',senal_csq:'SIM7600G [Intensidad señal telefónica (Adimensional)]'}};
-let manifest,stations=[],selected=0,chart,map,markers=[],markerBySite={},cache={},latest={},renderVersion=0;
+let manifest,stations=[],selected=0,chart,map,markers=[],markerBySite={},latest={},renderVersion=0;
 const $=id=>document.getElementById(id), num=v=>{let n=parseFloat(v);return Number.isFinite(n)?n:null};
 function csv(text){let lines=text.trim().split(/\r?\n/);if(lines.length<2)return[];let h=lines.shift().split(',');return lines.map(line=>{let c=line.split(','),o={};h.forEach((k,i)=>o[k]=c[i]||'');return o})}
 const DAY = 86_400_000;
 const PERIOD_DAYS = {'24h': 1, '7d': 7, '30d': 30};
 const FULL_HISTORY = {from: -Infinity, to: Infinity};
+const CACHE_FILES = 24;
+const FILES_PER_BATCH = 4;
+const MEASUREMENTS_PER_PAGE = 30;
+const monthCache = new Map();
+let measurementSeries = {points: [], page: 0, selection: ''};
 const santiagoClock = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'medium',
 });
@@ -108,15 +113,22 @@ function pathsFor(station, {from, to}) {
 }
 
 async function rowsAt(path) {
-  cache[path] ??= fetch(path + '?v=' + encodeURIComponent(manifest.updated_at))
-    .then(response => {
-      if (!response.ok) throw Error(response.status);
-      return response.text();
-    }).then(csv).catch(error => {
-      delete cache[path];
-      throw error;
-    });
-  return cache[path];
+  let request = monthCache.get(path);
+  if (request) {
+    monthCache.delete(path);
+  } else {
+    request = fetch(path + '?v=' + encodeURIComponent(manifest.updated_at))
+      .then(response => {
+        if (!response.ok) throw Error(response.status);
+        return response.text();
+      }).then(csv).catch(error => {
+        if (monthCache.get(path) === request) monthCache.delete(path);
+        throw error;
+      });
+  }
+  monthCache.set(path, request);
+  if (monthCache.size > CACHE_FILES) monthCache.delete(monthCache.keys().next().value);
+  return request;
 }
 
 async function periodFor(station, key, period) {
@@ -134,24 +146,90 @@ async function periodFor(station, key, period) {
   return {from: to - PERIOD_DAYS[period] * DAY, to};
 }
 
-async function rowsFor(station, {from, to} = FULL_HISTORY) {
-  const files = await Promise.all(pathsFor(station, {from, to}).map(rowsAt));
-  return files.flat().filter(row => {
-    const time = clockTime(row.fecha);
-    return time >= from && time <= to;
-  })
-    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+async function rowsFor(station, {from, to} = FULL_HISTORY, version = null) {
+  const paths = pathsFor(station, {from, to});
+  const rows = [];
+  for (let index = 0; index < paths.length; index += FILES_PER_BATCH) {
+    if (version !== null && version !== renderVersion) return [];
+    const batch = await Promise.all(paths.slice(index, index + FILES_PER_BATCH).map(rowsAt));
+    for (const file of batch) {
+      for (const row of file) {
+        const time = clockTime(row.fecha);
+        if (time >= from && time <= to) rows.push(row);
+      }
+    }
+  }
+  return rows.sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+function selectedVariable() {
+  return $('variable-options').querySelector('input:checked')?.value ?? '';
 }
 
 function fillVariables(station) {
-  const select = $('variable-select');
-  const current = select.value;
+  const options = $('variable-options');
+  const current = selectedVariable();
   const supported = station.variables.filter(key => VARS[key]);
-  if (select.options.length === supported.length &&
-      supported.every((key, index) => select.options[index].value === key)) return;
-  select.replaceChildren(...supported.map(key => new Option(VARS[key].label, key)));
-  if (supported.includes(current)) select.value = current;
-  else if (supported.includes('profundidad_m')) select.value = 'profundidad_m';
+  if (options.children.length === supported.length &&
+      supported.every((key, index) => options.children[index].firstElementChild.value === key)) return;
+  const defaultKey = supported.includes(current) ? current
+    : supported.includes('profundidad_m') ? 'profundidad_m' : supported[0];
+  const labels = supported.map(key => {
+    const variable = VARS[key];
+    const label = document.createElement('label');
+    label.className = 'variable-option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'station-variable';
+    input.value = key;
+    input.checked = key === defaultKey;
+    const text = document.createElement('span');
+    text.textContent = variable.label;
+    if (variable.unit && variable.unit !== variable.label) {
+      const unit = document.createElement('small');
+      unit.textContent = ` · ${variable.unit}`;
+      text.append(unit);
+    }
+    label.append(input, text);
+    return label;
+  });
+  options.replaceChildren(...labels);
+}
+
+function renderMeasurementPage() {
+  const table = $('measurement-table');
+  const {points, page} = measurementSeries;
+  const total = points.length;
+  if (table.hidden || !table.open) return;
+  const offset = page * MEASUREMENTS_PER_PAGE;
+  const end = Math.min(offset + MEASUREMENTS_PER_PAGE, total);
+  const rows = document.createDocumentFragment();
+  for (let index = total - 1 - offset; index >= total - end; index--) {
+    const point = points[index];
+    const row = document.createElement('tr');
+    row.insertCell().textContent = new Date(clockTime(point.x)).toLocaleString('es-CL', {timeZone: 'UTC'});
+    row.insertCell().textContent = String(point.raw).replace('.', ',');
+    rows.append(row);
+  }
+  $('measurement-rows').replaceChildren(rows);
+  $('measurement-range').textContent = `${(offset + 1).toLocaleString('es-CL')}–${end.toLocaleString('es-CL')} de ${total.toLocaleString('es-CL')}`;
+  $('measurement-prev').disabled = offset === 0;
+  $('measurement-next').disabled = end === total;
+  table.querySelector('.measurement-scroll').scrollTop = 0;
+}
+
+function showMeasurements(points, variable, selection) {
+  const table = $('measurement-table');
+  const maxPage = Math.max(0, Math.ceil(points.length / MEASUREMENTS_PER_PAGE) - 1);
+  const page = measurementSeries.selection === selection ? Math.min(measurementSeries.page, maxPage) : 0;
+  measurementSeries = {points, page, selection};
+  table.hidden = points.length === 0;
+  $('measurement-rows').replaceChildren();
+  if (table.hidden) return;
+  $('measurement-summary').textContent = `Ver lecturas individuales (${points.length.toLocaleString('es-CL')})`;
+  $('measurement-label').textContent = variable.unit && variable.unit !== variable.label
+    ? `${variable.label} (${variable.unit})` : variable.label;
+  renderMeasurementPage();
 }
 function chartData(points,period,color){if(period==='24h'||period==='7d')return{labels:points.map(p=>p.x),datasets:[{label:'Mediciones',data:points.map(p=>p.y),borderColor:color,backgroundColor:color+'18',fill:true,pointRadius:points.length>180?0:2,tension:.18}],daily:false};let groups={};points.forEach(p=>{let day=p.x.slice(0,10);(groups[day]??=[]).push(p.y)});let days=Object.keys(groups).sort(),avg=days.map(day=>groups[day].reduce((a,b)=>a+b,0)/groups[day].length),mins=days.map(day=>Math.min(...groups[day])),maxs=days.map(day=>Math.max(...groups[day]));return{labels:days,daily:true,datasets:[{label:'Mínimo diario',data:mins,borderColor:'transparent',pointRadius:0,fill:false},{label:'Rango diario',data:maxs,borderColor:'transparent',backgroundColor:color+'2b',pointRadius:0,fill:'-1'},{label:'Promedio diario',data:avg,borderColor:color,backgroundColor:'transparent',pointRadius:avg.length>100?0:2,tension:.18,borderWidth:2}]}}
 function showPlotMessage(message) {
@@ -164,6 +242,7 @@ function showPlotMessage(message) {
   $('availability').textContent = '—';
   $('record-count').textContent = '';
   $('period-note').hidden = true;
+  showMeasurements([], null, '');
   $('chart-empty').textContent = message;
   $('chart-empty').hidden = false;
 }
@@ -176,7 +255,7 @@ async function renderStation() {
   $('historical-note').hidden = !station.pilot;
   $('historical-note').textContent = 'Piloto finalizado · Ubicación aproximada';
   fillVariables(station);
-  const key = $('variable-select').value;
+  const key = selectedVariable();
   const period = $('period-select').value;
   const variable = VARS[key];
   if (!variable) {
@@ -186,13 +265,14 @@ async function renderStation() {
 
   try {
     const range = await periodFor(station, key, period);
-    const rows = await rowsFor(station, range);
+    const rows = await rowsFor(station, range, version);
     if (version !== renderVersion) return;
-    const points = rows.map(row => ({x: row.fecha, y: num(row[key])})).filter(point => point.y !== null);
+    const points = rows.map(row => ({x: row.fecha, y: num(row[key]), raw: row[key]}))
+      .filter(point => point.y !== null);
     const live = latest[station.code]?.[key];
     const liveTime = clockTime(live?.fecha);
     if (liveTime >= range.from && liveTime <= range.to && !points.some(point => point.x === live.fecha)) {
-      points.push({x: live.fecha, y: live.valor});
+      points.push({x: live.fecha, y: live.valor, raw: live.valor});
       points.sort((a, b) => a.x.localeCompare(b.x));
     }
     const last = points.at(-1);
@@ -211,6 +291,7 @@ async function renderStation() {
     $('last-time').textContent = new Date(clockTime(last.x)).toLocaleString('es-CL', {timeZone: 'UTC'});
     $('availability').textContent = 'Con datos';
     $('record-count').textContent = `${points.length.toLocaleString('es-CL')} observaciones válidas`;
+    showMeasurements(points, variable, `${station.code}/${key}/${period}`);
     $('chart-empty').hidden = true;
     if (chart) chart.destroy();
     const display = chartData(points, period, variable.color);
@@ -319,7 +400,7 @@ function exportRows(station, rows, key) {
 
 async function downloadSelection(byVariable) {
   const station = stations[selected];
-  const key = $('variable-select').value;
+  const key = selectedVariable();
   const period = $('period-select').value;
   if (byVariable && !key) return false;
   const range = await periodFor(station, key, period);
@@ -462,7 +543,16 @@ function updateStationArrows() {
 $('station-list').addEventListener('scroll', updateStationArrows, {passive: true});
 window.addEventListener('resize', updateStationArrows);
 $('station-select').onchange = event => choose(+event.target.value);
-$('variable-select').onchange = renderStation;
+$('variable-options').onchange = renderStation;
+$('measurement-table').ontoggle = renderMeasurementPage;
+$('measurement-prev').onclick = () => {
+  measurementSeries.page--;
+  renderMeasurementPage();
+};
+$('measurement-next').onclick = () => {
+  measurementSeries.page++;
+  renderMeasurementPage();
+};
 $('period-select').onchange = renderStation;
 $('download-all-stations').onchange = updateDownloadLabel;
 $('download-by-variable').onchange = updateDownloadLabel;
