@@ -50,8 +50,8 @@
         <figure class="photo-rocuant" data-site="emr-rocuant"><img src="documentacion/imagenesCalidadAgua/emr-rocuant.jpg" alt="Equipo sujeto al costado del puente Rocuant, sobre el agua" loading="lazy"><figcaption>Desembocadura Puente Rocuant</figcaption></figure>
       </div>
     </section>
-    <section class="panel">
-      <div class="panel-head"><div><span class="kicker">DATOS DE LA ESTACIÓN</span><h2 id="station-title">—</h2><p id="station-context">—</p></div><div class="controls"><label>Estación<select id="station-select"></select></label><label>Período<select id="period-select" aria-describedby="period-note"><option value="all" selected>Todo el historial</option><option value="24h">24 horas disponibles</option><option value="7d">7 días disponibles</option><option value="30d">30 días disponibles</option></select></label></div></div>
+    <section id="station-measurements" class="panel" aria-labelledby="station-title">
+      <div class="panel-head"><div><span class="kicker">DATOS DE LA ESTACIÓN</span><h2 id="station-title" tabindex="-1">—</h2><p id="station-context">—</p></div><div class="controls"><label>Estación<select id="station-select"></select></label><label>Período<select id="period-select" aria-describedby="period-note"><option value="all" selected>Todo el historial</option><option value="24h">24 horas disponibles</option><option value="7d">7 días disponibles</option><option value="30d">30 días disponibles</option></select></label></div></div>
       <p id="historical-note" class="station-note" hidden></p>
       <fieldset class="variable-picker">
         <legend>Datos disponibles en esta estación</legend>
@@ -91,5 +91,5 @@
     <section class="method"><div><span class="kicker">SOBRE LOS DATOS</span><h2>Mediciones preliminares</h2></div><div><p>Aquí se reúnen series de calidad y nivel de agua, incluidas las de cuatro estaciones piloto del Biobío. Las variables disponibles dependen de los sensores de cada estación.</p><p>Las series pueden contener interrupciones, incertidumbre o correcciones. La distancia al agua y la profundidad son mediciones de sus respectivos sensores y no constituyen por sí solas una cota de nivel comparable entre lugares.</p></div></section>
   </main>
   <footer><img src="documentacion/Ingenieria.png" alt="Facultad de Ingeniería UDD"><p>Centro C+ · Universidad del Desarrollo</p><p>Datos y licenciamiento propuestos en revisión. <a href="LICENCIAMIENTO_PROPUESTO.md">Ver detalles</a></p></footer>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js?v=tipos-de-datos"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js?v=ir-a-mediciones"></script>
 </body></html>

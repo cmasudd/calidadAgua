@@ -62,8 +62,16 @@ function setupMap() {
     for (const index of indexes) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = station.pilot ? 'Ver mediciones' : stations[index].name.split(' · ').at(-1);
-      button.onclick = () => choose(index);
+      button.textContent = station.pilot ? 'Ver mediciones' : stationDescription(stations[index]);
+      button.onclick = () => {
+        map.closePopup();
+        choose(index, false);
+        $('station-title').focus({preventScroll: true});
+        $('station-measurements').scrollIntoView({
+          block: 'start',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+      };
       popup.append(button);
     }
     marker.bindPopup(popup);
@@ -86,16 +94,14 @@ function choose(index, openMarker = true) {
     if (i === index) element.setAttribute('aria-current', 'true');
     else element.removeAttribute('aria-current');
   });
-  if (openMarker) {
-    const list = $('station-list');
-    const card = list.children[index];
-    const listRect = list.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-    if (cardRect.left < listRect.left || cardRect.right > listRect.right) {
-      list.scrollBy({left: cardRect.left - listRect.left, behavior: 'smooth'});
-    }
-    markerBySite[station.site].openPopup();
+  const list = $('station-list');
+  const card = list.children[index];
+  const listRect = list.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  if (cardRect.left < listRect.left || cardRect.right > listRect.right) {
+    list.scrollBy({left: cardRect.left - listRect.left, behavior: 'smooth'});
   }
+  if (openMarker) markerBySite[station.site].openPopup();
   renderStation();
 }
 
