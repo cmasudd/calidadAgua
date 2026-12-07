@@ -1,4 +1,4 @@
-# Monitoreo de calidad y nivel de agua C+
+# Monitoreo de Calidad de Agua C+
 
 [Visitar el sitio web](https://cmasudd.github.io/calidadAgua/)
 
@@ -24,13 +24,17 @@ licencias propuestas.
 
 ## Datos y funcionamiento
 
-- Ocho estaciones: AGUA-01, AGUA-02, AGUA-03, URA-01 y LVAG-02 a LVAG-05.
-- Cinco lugares en el mapa: Batuco, Carén, Trapiche, Acúleo y Mantagua. Las
-  estaciones del mismo lugar comparten marcador y fotografía.
-- Histórico público en CSV mensuales desde 2025.
+- Doce estaciones en nueve sitios. La red incluye ocho dispositivos conectados
+  y cuatro pilotos finalizados en Caleta Lenga, Vasco da Gama, Boca Maule y
+  Puente Rocuant. Las estaciones del mismo lugar comparten marcador y foto.
+- Series de la red en CSV mensuales desde 2025. Los CSV preliminares de los
+  pilotos abarcan 2021–2022 y se indexan en `data/emr-historico.json`. La
+  ubicación de cada piloto es aproximada.
 - `data/manifest.json` describe estaciones, variables y archivos disponibles.
-- `data/latest.csv` conserva la última lectura publicada por estación.
-- El navegador revisa la API en vivo cada diez minutos.
+- `data/latest.csv` resume las lecturas recientes del exportador. Cuando una
+  estación no figura en él, el sitio busca su última lectura en la serie.
+- El navegador consulta los dispositivos conectados cada diez minutos y señala
+  las estaciones con lecturas de las últimas 24 horas.
 - El publicador local reconstruye el mes vigente y publica cambios una vez por
   hora.
 - La descarga total entrega un ZIP con un CSV separado y nombrado por estación.

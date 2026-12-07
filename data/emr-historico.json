@@ -1,0 +1,138 @@
+{
+  "stations": [
+    {
+      "code": "EMR-LENGA",
+      "name": "Humedal Caleta Lenga",
+      "site": "emr-lenga",
+      "context": "Hualpén",
+      "lat": -36.76767492953995,
+      "lng": -73.15823378190993,
+      "last_at": "2021-12-23 11:01:00",
+      "variables": [
+        "ph",
+        "temperatura_agua_c",
+        "conductividad_us_cm",
+        "orp_mv",
+        "tds_ppm"
+      ],
+      "months": {
+        "2021-12": [
+          "data/EMR-LENGA/2021-12-part-001.csv"
+        ]
+      },
+      "pilot": true
+    },
+    {
+      "code": "EMR-VASCO",
+      "name": "Humedal Vasco da Gama · sector San Andrés",
+      "site": "emr-vasco",
+      "context": "Gran Concepción",
+      "lat": -36.79876353105918,
+      "lng": -73.07489170704334,
+      "last_at": "2022-07-04 02:55:20",
+      "variables": [
+        "ph",
+        "temperatura_agua_c",
+        "conductividad_us_cm",
+        "orp_mv",
+        "tds_ppm"
+      ],
+      "months": {
+        "2022-04": [
+          "data/EMR-VASCO/2022-04-part-001.csv"
+        ],
+        "2022-05": [
+          "data/EMR-VASCO/2022-05-part-001.csv"
+        ],
+        "2022-06": [
+          "data/EMR-VASCO/2022-06-part-001.csv"
+        ],
+        "2022-07": [
+          "data/EMR-VASCO/2022-07-part-001.csv"
+        ]
+      },
+      "pilot": true
+    },
+    {
+      "code": "EMR-BOCA-MAULE",
+      "name": "Humedal Boca Maule",
+      "site": "emr-boca-maule",
+      "context": "Coronel",
+      "lat": -37.00071774066736,
+      "lng": -73.18347083146432,
+      "last_at": "2022-04-25 15:47:52",
+      "variables": [
+        "ph",
+        "temperatura_agua_c",
+        "conductividad_us_cm",
+        "orp_mv",
+        "tds_ppm"
+      ],
+      "months": {
+        "2021-11": [
+          "data/EMR-BOCA-MAULE/2021-11-part-001.csv"
+        ],
+        "2021-12": [
+          "data/EMR-BOCA-MAULE/2021-12-part-001.csv"
+        ],
+        "2022-01": [
+          "data/EMR-BOCA-MAULE/2022-01-part-001.csv"
+        ],
+        "2022-02": [
+          "data/EMR-BOCA-MAULE/2022-02-part-001.csv"
+        ],
+        "2022-03": [
+          "data/EMR-BOCA-MAULE/2022-03-part-001.csv"
+        ],
+        "2022-04": [
+          "data/EMR-BOCA-MAULE/2022-04-part-001.csv"
+        ]
+      },
+      "pilot": true
+    },
+    {
+      "code": "EMR-ROCUANT",
+      "name": "Desembocadura Puente Rocuant",
+      "site": "emr-rocuant",
+      "context": "Talcahuano",
+      "lat": -36.73099974978087,
+      "lng": -73.1053586353839,
+      "last_at": "2022-05-02 14:00:25",
+      "variables": [
+        "ph",
+        "temperatura_agua_c",
+        "conductividad_us_cm",
+        "orp_mv",
+        "tds_ppm",
+        "oxigeno_disuelto_mg_l"
+      ],
+      "months": {
+        "2021-10": [
+          "data/EMR-ROCUANT/2021-10-part-001.csv"
+        ],
+        "2021-11": [
+          "data/EMR-ROCUANT/2021-11-part-001.csv"
+        ],
+        "2021-12": [
+          "data/EMR-ROCUANT/2021-12-part-001.csv"
+        ],
+        "2022-01": [
+          "data/EMR-ROCUANT/2022-01-part-001.csv"
+        ],
+        "2022-02": [
+          "data/EMR-ROCUANT/2022-02-part-001.csv"
+        ],
+        "2022-03": [
+          "data/EMR-ROCUANT/2022-03-part-001.csv"
+        ],
+        "2022-04": [
+          "data/EMR-ROCUANT/2022-04-part-001.csv"
+        ],
+        "2022-05": [
+          "data/EMR-ROCUANT/2022-05-part-001.csv"
+        ]
+      },
+      "pilot": true
+    }
+  ]
+}

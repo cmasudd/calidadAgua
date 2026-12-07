@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Monitoreo público de calidad y nivel de agua del Centro C+ UDD en la Región Metropolitana y Mantagua">
-  <title>Monitoreo de calidad y nivel de agua C+</title>
+  <meta name="description" content="Mediciones de calidad y nivel de agua del Centro C+ UDD en la Región Metropolitana, Mantagua y el Biobío">
+  <title>Monitoreo de Calidad de Agua C+</title>
   <link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mobile.css">
@@ -12,17 +12,52 @@
 <body>
   <header><a href="https://cmas.udd.cl/" target="_blank" rel="noopener"><img src="documentacion/logo-cmas-header.svg" alt="Centro C+ Universidad del Desarrollo"></a><span class="license">Licenciamiento propuesto · en revisión</span></header>
   <main>
-    <section class="hero"><div><p class="eyebrow">OBSERVACIÓN AMBIENTAL ABIERTA</p><h1>Monitoreo de<br><em>calidad y nivel de agua C+</em></h1><p>Proyecto Línea de Bases Públicas RM y Humedal Mantagua. Explora las mediciones de nuestras estaciones y descarga sus datos.</p></div></section>
-    <section class="statusbar"><div><span id="live-dot"></span><strong id="live-label">Cargando datos…</strong></div><div>Última medición <strong id="updated">—</strong></div><div>Revisión en vivo cada 10 minutos</div></section>
-    <section class="grid intro"><article><span class="kicker">RED DE MONITOREO</span><h2>Explora las estaciones</h2><p>Selecciona una estación de calidad o nivel de agua en la lista o en el mapa.</p><div id="station-list" class="station-list"></div></article><div id="map" aria-label="Mapa de los cinco lugares monitoreados"></div></section>
-    <section class="sites" aria-label="Fotografías de los lugares monitoreados"><div class="sites-head"><div><span class="kicker">LOS LUGARES</span><h2>Conoce los humedales</h2></div><div class="carousel-controls"><button id="photos-prev" type="button" aria-label="Ver fotografía anterior">‹</button><button id="photos-next" type="button" aria-label="Ver fotografía siguiente">›</button></div></div><div id="site-carousel" class="site-carousel"><figure><img src="documentacion/imagenesCalidadAgua/Batuco.jpeg" alt="Paisaje de Batuco" loading="lazy"><figcaption>Batuco</figcaption></figure><figure><img src="documentacion/imagenesCalidadAgua/Caren.jpeg" alt="Paisaje de Carén" loading="lazy"><figcaption>Carén</figcaption></figure><figure><img src="documentacion/imagenesCalidadAgua/Trapiche.jpeg" alt="Paisaje de Trapiche" loading="lazy"><figcaption>Trapiche</figcaption></figure><figure><img src="documentacion/imagenesCalidadAgua/Aculeo.JPG" alt="Paisaje de Acúleo" loading="lazy"><figcaption>Acúleo</figcaption></figure><figure><img src="documentacion/imagenesCalidadAgua/Mantagua.jpeg" alt="Paisaje de Mantagua" loading="lazy"><figcaption>Mantagua</figcaption></figure></div></section>
+    <section class="hero"><div><p class="eyebrow">OBSERVACIÓN AMBIENTAL ABIERTA</p><h1>Monitoreo de<br><em>Calidad de Agua C+</em></h1><p>Explora nuestras mediciones de calidad y nivel de agua, compara tendencias en el tiempo y descarga los datos.</p></div></section>
+    <section class="statusbar"><div><span id="live-dot"></span><strong id="live-label">Cargando datos…</strong></div><div>Última medición <strong id="updated">—</strong></div><div>Consulta automática cada 10 minutos</div></section>
+    <section class="grid intro" aria-labelledby="explore-title">
+      <article>
+        <h2 id="explore-title">Explora nuestros datos</h2>
+        <p>Selecciona una estación en la lista o en el mapa.</p>
+        <div class="station-list-head">
+          <h3>Estaciones de monitoreo</h3>
+          <div class="carousel-controls">
+            <button id="stations-prev" type="button" aria-label="Ver estaciones anteriores" aria-controls="station-list">‹</button>
+            <button id="stations-next" type="button" aria-label="Ver estaciones siguientes" aria-controls="station-list">›</button>
+          </div>
+        </div>
+        <div id="station-list" class="station-list" tabindex="0" aria-label="Estaciones de monitoreo"></div>
+        <div class="map-legend"><span><i></i> Estaciones de monitoreo</span><span><i class="pilot"></i> Estaciones piloto · ubicación aproximada</span></div>
+      </article>
+      <div id="map" role="region" aria-label="Mapa de los sitios de monitoreo"></div>
+    </section>
+    <section class="sites" aria-labelledby="sites-title">
+      <div class="sites-head">
+        <h2 id="sites-title">Sitios de monitoreo</h2>
+        <div class="carousel-controls">
+          <button id="photos-prev" type="button" aria-label="Ver fotografía anterior" aria-controls="site-carousel">‹</button>
+          <button id="photos-next" type="button" aria-label="Ver fotografía siguiente" aria-controls="site-carousel">›</button>
+        </div>
+      </div>
+      <div id="site-carousel" class="site-carousel" tabindex="0" aria-label="Fotografías de los sitios de monitoreo">
+        <figure class="photo-batuco" data-site="batuco"><img src="documentacion/imagenesCalidadAgua/Batuco.jpeg" alt="Equipo de nivel instalado en el borde de la pasarela de Batuco" loading="lazy"><figcaption>Humedal Batuco</figcaption></figure>
+        <figure class="photo-caren" data-site="caren"><img src="documentacion/imagenesCalidadAgua/Caren.jpeg" alt="Estación instalada en el extremo de la pasarela de Carén" loading="lazy"><figcaption>Laguna Carén</figcaption></figure>
+        <figure class="photo-trapiche" data-site="trapiche"><img src="documentacion/imagenesCalidadAgua/Trapiche.jpeg" alt="Caja de la estación instalada junto al agua en Trapiche" loading="lazy"><figcaption>Humedal Trapiche</figcaption></figure>
+        <figure class="photo-aculeo" data-site="aculeo"><img src="documentacion/imagenesCalidadAgua/Aculeo.JPG" alt="Sensor de nivel sobre un poste en la laguna de Acúleo" loading="lazy"><figcaption>Laguna Acúleo</figcaption></figure>
+        <figure class="photo-mantagua" data-site="mantagua"><img src="documentacion/imagenesCalidadAgua/Mantagua.jpeg" alt="Equipo de monitoreo entre los juncos de Mantagua" loading="lazy"><figcaption>Humedal Mantagua</figcaption></figure>
+        <figure class="photo-lenga" data-site="emr-lenga"><img src="documentacion/imagenesCalidadAgua/emr-lenga.jpeg" alt="Estación con panel solar a la orilla del humedal Caleta Lenga" loading="lazy"><figcaption>Humedal Caleta Lenga</figcaption></figure>
+        <figure class="photo-vasco" data-site="emr-vasco"><img src="documentacion/imagenesCalidadAgua/emr-vasco.jpeg" alt="Estación con panel solar en el agua del humedal Vasco da Gama" loading="lazy"><figcaption>Humedal Vasco da Gama · sector San Andrés</figcaption></figure>
+        <figure class="photo-boca-maule" data-site="emr-boca-maule"><img src="documentacion/imagenesCalidadAgua/emr-boca-maule.jpeg" alt="Panel solar y gabinete de la estación en el humedal Boca Maule" loading="lazy"><figcaption>Humedal Boca Maule</figcaption></figure>
+        <figure class="photo-rocuant" data-site="emr-rocuant"><img src="documentacion/imagenesCalidadAgua/emr-rocuant.jpg" alt="Equipo sujeto al costado del puente Rocuant, sobre el agua" loading="lazy"><figcaption>Desembocadura Puente Rocuant</figcaption></figure>
+      </div>
+    </section>
     <section class="panel">
       <div class="panel-head"><div><span class="kicker">DATOS DE LA ESTACIÓN</span><h2 id="station-title">—</h2><p id="station-context">—</p></div><div class="controls"><label>Estación<select id="station-select"></select></label><label>Variable<select id="variable-select"></select></label><label>Período<select id="period-select"><option value="24h">24 horas</option><option value="7d">7 días</option><option value="30d" selected>30 días</option><option value="all">Todo</option></select></label></div></div>
+      <p id="historical-note" class="station-note" hidden></p>
       <div class="metric-row"><article class="metric"><span>Último valor</span><strong id="last-value">—</strong><small id="last-time">—</small></article><article class="metric"><span>Disponibilidad</span><strong id="availability">—</strong><small id="record-count">—</small></article></div>
       <div class="chart-wrap"><canvas id="chart"></canvas><div id="chart-empty" hidden>Sin datos válidos para esta selección.</div></div>
       <div class="actions"><button id="download-selection">Descargar selección CSV</button><button id="download-all" class="secondary">Descargar todos por estación (.zip)</button></div>
     </section>
-    <section class="method"><div><span class="kicker">SOBRE LOS DATOS</span><h2>Mediciones preliminares</h2></div><div><p>La red reúne estaciones de calidad y de nivel de agua. Las variables disponibles dependen de los sensores de cada estación.</p><p>Las series pueden contener interrupciones, incertidumbre o correcciones. La distancia al agua y la profundidad son mediciones de sus respectivos sensores y no constituyen por sí solas una cota de nivel comparable entre lugares.</p></div></section>
+    <section class="method"><div><span class="kicker">SOBRE LOS DATOS</span><h2>Mediciones preliminares</h2></div><div><p>Aquí se reúnen series de calidad y nivel de agua, incluidas las de cuatro estaciones piloto del Biobío. Las variables disponibles dependen de los sensores de cada estación.</p><p>Las series pueden contener interrupciones, incertidumbre o correcciones. La distancia al agua y la profundidad son mediciones de sus respectivos sensores y no constituyen por sí solas una cota de nivel comparable entre lugares.</p></div></section>
   </main>
   <footer><img src="documentacion/Ingenieria.png" alt="Facultad de Ingeniería UDD"><p>Centro C+ · Universidad del Desarrollo</p><p>Datos y licenciamiento propuestos en revisión. <a href="LICENCIAMIENTO_PROPUESTO.md">Ver detalles</a></p></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js"></script>
