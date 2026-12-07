@@ -33,7 +33,7 @@ function setMarkerState(marker, active, pilot) {
 }
 
 function setupMap() {
-  map = L.map('map').setView([-33.25, -71.05], 9);
+  map = L.map('map', {scrollWheelZoom: false}).setView([-33.25, -71.05], 9);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     {attribution: '© OpenStreetMap'}).addTo(map);
   const sites = {};
@@ -231,9 +231,8 @@ async function init() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'station-item';
-    button.innerHTML = '<span class="station-code"></span><b></b><small class="reading-date"></small><small class="station-status"></small>';
+    button.innerHTML = '<b></b><small class="reading-date"></small><small class="station-status"></small>';
     button.querySelector('b').textContent = station.name;
-    button.querySelector('.station-code').textContent = station.code;
     button.onclick = () => choose(index);
     $('station-list').append(button);
   });
@@ -242,6 +241,7 @@ async function init() {
     label.className = 'site-status';
     caption.append(label);
   }
+  updateStationArrows();
   setupMap();
   updateStationStatus();
   choose(0, false);
@@ -268,6 +268,14 @@ function scrollCarousel(id, direction) {
   track.scrollBy({left: direction * (second.offsetLeft - first.offsetLeft), behavior: 'smooth'});
 }
 
+function updateStationArrows() {
+  const track = $('station-list');
+  $('stations-prev').disabled = track.scrollLeft <= 1;
+  $('stations-next').disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+}
+
+$('station-list').addEventListener('scroll', updateStationArrows, {passive: true});
+window.addEventListener('resize', updateStationArrows);
 $('station-select').onchange = event => choose(+event.target.value);
 $('variable-select').onchange = renderStation;
 $('period-select').onchange = renderStation;

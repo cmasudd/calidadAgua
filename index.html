@@ -5,8 +5,8 @@
   <meta name="description" content="Mediciones de calidad y nivel de agua del Centro C+ UDD en la Región Metropolitana, Mantagua y el Biobío">
   <title>Monitoreo de Calidad de Agua C+</title>
   <link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="styles.css?v=mapa-debajo">
+  <link rel="stylesheet" href="mobile.css?v=mapa-debajo">
   <style>[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -14,21 +14,21 @@
   <main>
     <section class="hero"><div><p class="eyebrow">OBSERVACIÓN AMBIENTAL ABIERTA</p><h1>Monitoreo de<br><em>Calidad de Agua C+</em></h1><p>Explora nuestras mediciones de calidad y nivel de agua, compara tendencias en el tiempo y descarga los datos.</p></div></section>
     <section class="statusbar"><div><span id="live-dot"></span><strong id="live-label">Cargando datos…</strong></div><div>Última medición <strong id="updated">—</strong></div><div>Consulta automática cada 10 minutos</div></section>
-    <section class="grid intro" aria-labelledby="explore-title">
-      <article>
-        <h2 id="explore-title">Explora nuestros datos</h2>
-        <p>Selecciona una estación en la lista o en el mapa.</p>
-        <div class="station-list-head">
-          <h3>Estaciones de monitoreo</h3>
-          <div class="carousel-controls">
-            <button id="stations-prev" type="button" aria-label="Ver estaciones anteriores" aria-controls="station-list">‹</button>
-            <button id="stations-next" type="button" aria-label="Ver estaciones siguientes" aria-controls="station-list">›</button>
-          </div>
+    <section class="intro" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explora nuestros datos</h2>
+      <div class="station-list-head">
+        <h3 id="station-list-title">Selecciona una estación</h3>
+        <div class="carousel-controls">
+          <button id="stations-prev" type="button" aria-label="Ver estaciones anteriores" aria-controls="station-list" disabled>‹</button>
+          <button id="stations-next" type="button" aria-label="Ver estaciones siguientes" aria-controls="station-list" disabled>›</button>
         </div>
-        <div id="station-list" class="station-list" tabindex="0" aria-label="Estaciones de monitoreo"></div>
-        <div class="map-legend"><span><i></i> Estaciones de monitoreo</span><span><i class="pilot"></i> Estaciones piloto · ubicación aproximada</span></div>
-      </article>
-      <div id="map" role="region" aria-label="Mapa de los sitios de monitoreo"></div>
+      </div>
+      <div id="station-list" class="station-list" tabindex="0" role="group" aria-labelledby="station-list-title"></div>
+      <div class="map-head">
+        <h3 id="map-title">Mapa de estaciones</h3>
+        <div class="map-legend"><span><i></i> Red de monitoreo</span><span><i class="pilot"></i> Pilotos · ubicación aproximada</span></div>
+      </div>
+      <div id="map" role="region" aria-labelledby="map-title"></div>
     </section>
     <section class="sites" aria-labelledby="sites-title">
       <div class="sites-head">
@@ -60,5 +60,5 @@
     <section class="method"><div><span class="kicker">SOBRE LOS DATOS</span><h2>Mediciones preliminares</h2></div><div><p>Aquí se reúnen series de calidad y nivel de agua, incluidas las de cuatro estaciones piloto del Biobío. Las variables disponibles dependen de los sensores de cada estación.</p><p>Las series pueden contener interrupciones, incertidumbre o correcciones. La distancia al agua y la profundidad son mediciones de sus respectivos sensores y no constituyen por sí solas una cota de nivel comparable entre lugares.</p></div></section>
   </main>
   <footer><img src="documentacion/Ingenieria.png" alt="Facultad de Ingeniería UDD"><p>Centro C+ · Universidad del Desarrollo</p><p>Datos y licenciamiento propuestos en revisión. <a href="LICENCIAMIENTO_PROPUESTO.md">Ver detalles</a></p></footer>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="app.js?v=mapa-debajo"></script>
 </body></html>
