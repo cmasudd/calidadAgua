@@ -1,4 +1,14 @@
 const VARS={orp_mv:{label:'Potencial de óxido-reducción (ORP)',unit:'mV',color:'#875d9d'},tds_ppm:{label:'Sólidos disueltos totales (TDS)',unit:'ppm',color:'#59727d'},ph:{label:'pH',unit:'pH',color:'#006d77'},conductividad_us_cm:{label:'Conductividad eléctrica',unit:'µS/cm',color:'#178da0'},temperatura_agua_c:{label:'Temperatura del agua',unit:'°C',color:'#e58b35'},oxigeno_disuelto_mg_l:{label:'Oxígeno disuelto',unit:'mg/L',color:'#3f72af'},distancia_agua_m:{label:'Distancia al agua',unit:'m',color:'#176e9a'},profundidad_m:{label:'Profundidad',unit:'m',color:'#006d77'},temperatura_aire_c:{label:'Temperatura del aire',unit:'°C',color:'#e58b35'},humedad_aire_pct:{label:'Humedad del aire',unit:'%',color:'#748fb4'},temperatura_sistema_c:{label:'Temperatura del sistema',unit:'°C',color:'#875d9d'},voltaje_v:{label:'Voltaje',unit:'V',color:'#b88916'},senal_csq:{label:'Señal celular',unit:'CSQ',color:'#59727d'}};
+const REFERENCE_VARS = {
+  ph: VARS.ph,
+  temperatura_agua_c: VARS.temperatura_agua_c,
+  conductividad_us_cm: VARS.conductividad_us_cm,
+  orp_mv: VARS.orp_mv,
+  tds_ppm: VARS.tds_ppm,
+  oxigeno_disuelto_pct: {label: 'Saturación de oxígeno disuelto', unit: '%'},
+  oxigeno_disuelto_ppm: {label: 'Oxígeno disuelto', unit: 'ppm'},
+};
+const DOWNLOAD_NOTICE = 'Datos preliminares. El licenciamiento propuesto continúa en revisión. ¿Deseas descargar?';
 const API='https://api-sensores.cmasccp.cl/listarDatosEstructuradosV2';
 const LIVE_FIELDS={
  'AGUA':{ph:'ENV-20-pH [pH ambiental (pH)]',conductividad_us_cm:'ENV-20-EC-K1.0 [Electroconductividad (uS/cm)]',temperatura_agua_c:'DS18B20 [Grados celcius (°C)]',oxigeno_disuelto_mg_l:'ENV-40-DOX [Oxígeno Disuelto (mg/L)]',temperatura_sistema_c:'DS3231 [Grados celcius (°C)]',voltaje_v:'Divisor de Voltaje [Voltaje (V)]',senal_csq:'SIM7600G [Intensidad señal telefónica (Adimensional)]'},
@@ -6,7 +16,19 @@ const LIVE_FIELDS={
  'LVAG':{distancia_agua_m:'A01NYUB [Distancia (m)]',profundidad_m:'LIQ-136 [Profundidad (m)]',temperatura_aire_c:'SHT40 [Grados celcius (°C)]',humedad_aire_pct:'SHT40 [Humedad (%)]',temperatura_sistema_c:'DS3231 [Grados celcius (°C)]',voltaje_v:'Divisor de Voltaje [Voltaje (V)]',senal_csq:'SIM7600G [Intensidad señal telefónica (Adimensional)]'}};
 let manifest,stations=[],selected=0,chart,map,markers=[],markerBySite={},latest={},renderVersion=0;
 const $=id=>document.getElementById(id), num=v=>{let n=parseFloat(v);return Number.isFinite(n)?n:null};
-function csv(text){let lines=text.trim().split(/\r?\n/);if(lines.length<2)return[];let h=lines.shift().split(',');return lines.map(line=>{let c=line.split(','),o={};h.forEach((k,i)=>o[k]=c[i]||'');return o})}
+function csv(text) {
+  const [header, ...lines] = text.trim().split(/\r?\n/);
+  const keys = header.split(',');
+  return lines.filter(line => line.trim()).map(line => {
+    const fields = line.includes('"')
+      ? Array.from((',' + line).matchAll(/,(?:"((?:[^"]|"")*)"|([^,]*))/g),
+        ([, quoted, plain]) => quoted?.replaceAll('""', '"') ?? plain)
+      : line.split(',');
+    const row = {};
+    keys.forEach((key, index) => row[key] = fields[index] ?? '');
+    return row;
+  });
+}
 const DAY = 86_400_000;
 const PERIOD_DAYS = {'24h': 1, '7d': 7, '30d': 30};
 const FULL_HISTORY = {from: -Infinity, to: Infinity};
@@ -15,6 +37,8 @@ const FILES_PER_BATCH = 4;
 const MEASUREMENTS_PER_PAGE = 30;
 const monthCache = new Map();
 let measurementSeries = {points: [], page: 0, selection: ''};
+const referenceRowsBySite = new Map();
+let referenceChart;
 const santiagoClock = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'America/Santiago', dateStyle: 'short', timeStyle: 'medium',
 });
@@ -30,12 +54,6 @@ function markerIcon() {
     iconAnchor: [9, 9],
     popupAnchor: [0, -9],
   });
-}
-
-function setMarkerState(marker, active, pilot) {
-  const element = marker.getElement();
-  element.classList.toggle('pilot', pilot);
-  element.classList.toggle('selected', active);
 }
 
 function setupMap() {
@@ -77,7 +95,6 @@ function setupMap() {
     marker.bindPopup(popup);
     markerBySite[site] = marker;
     markers.push(marker);
-    setMarkerState(marker, false, station.pilot === true);
   }
   map.fitBounds(L.featureGroup(markers).getBounds().pad(.15));
 }
@@ -258,6 +275,7 @@ async function renderStation() {
   const station = stations[selected];
   $('station-title').textContent = station.name;
   $('station-context').textContent = stationDescription(station);
+  $('station-reference').hidden = !referenceRowsBySite.has(station.site);
   $('historical-note').hidden = !station.pilot;
   $('historical-note').textContent = 'Piloto finalizado · Ubicación aproximada';
   fillVariables(station);
@@ -457,7 +475,7 @@ async function downloadData() {
   const notice = allStations
     ? `Descargarás el historial completo en un ZIP con ${byVariable ? 'un CSV por variable en cada estación' : 'un CSV por estación'}. `
     : '';
-  if (!confirm(notice + 'Datos preliminares. El licenciamiento propuesto continúa en revisión. ¿Deseas descargar?')) return;
+  if (!confirm(notice + DOWNLOAD_NOTICE)) return;
   option.disabled = variable.disabled = button.disabled = true;
   status.textContent = '';
   button.textContent = allStations ? 'Preparando ZIP…' : 'Preparando CSV…';
@@ -478,6 +496,115 @@ async function getFile(path, format) {
   const response = await fetch(path + '?v=' + Date.now());
   if (!response.ok) throw Error(response.status);
   return response[format]();
+}
+
+function referenceValue(row, key) {
+  const raw = row[key]?.trim();
+  const value = Number(raw);
+  return raw && Number.isFinite(value) ? value : null;
+}
+
+function showReferenceSite(site) {
+  $('reference-site').value = site;
+  const variableSelect = $('reference-variable');
+  const previous = variableSelect.value;
+  const rows = referenceRowsBySite.get(site);
+  const options = Object.entries(REFERENCE_VARS)
+    .filter(([key]) => rows.some(row => referenceValue(row, key) !== null))
+    .map(([key, {label, unit}]) => new Option(unit === label ? label : `${label} (${unit})`, key));
+  variableSelect.replaceChildren(...options);
+  if (options.some(option => option.value === previous)) variableSelect.value = previous;
+  renderReference();
+}
+
+function renderReference() {
+  const key = $('reference-variable').value;
+  const variable = REFERENCE_VARS[key];
+  const numberLabel = new Intl.NumberFormat('es-CL', {maximumFractionDigits: 20});
+  const points = referenceRowsBySite.get($('reference-site').value)
+    .filter(row => referenceValue(row, key) !== null)
+    .map(row => {
+      const date = dateLabel.format(row.day * DAY);
+      return {
+        x: row.day, y: referenceValue(row, key), equipment: row.equipo,
+        date: row.hora ? `${date} · ${row.hora.replace(/^(\d{2}:\d{2}):00$/, '$1')}` : date,
+      };
+    });
+  const rows = document.createDocumentFragment();
+  for (const point of [...points].reverse()) {
+    const row = document.createElement('tr');
+    row.insertCell().textContent = point.date;
+    row.insertCell().textContent = point.equipment || '—';
+    row.insertCell().textContent = numberLabel.format(point.y);
+    rows.append(row);
+  }
+  $('reference-rows').replaceChildren(rows);
+  $('reference-value').textContent = `Valor (${variable.unit})`;
+  $('reference-status').textContent = points.length === 1 ? '1 medición disponible'
+    : `${points.length.toLocaleString('es-CL')} mediciones disponibles`;
+  const canvas = $('reference-chart');
+  const siteSelect = $('reference-site');
+  canvas.setAttribute('aria-label', `${variable.label} · ${siteSelect.selectedOptions[0].text}`);
+  if (referenceChart) referenceChart.destroy();
+  const color = getComputedStyle(canvas).getPropertyValue('--reference').trim();
+  const firstDay = points[0].x;
+  const lastDay = points.at(-1).x;
+  const padding = Math.max(1, Math.ceil((lastDay - firstDay) * .06));
+  referenceChart = new Chart(canvas, {
+    type: 'scatter',
+    data: {datasets: [{
+      label: 'Multiparámetro', data: points, backgroundColor: color,
+      pointStyle: 'rectRot', pointRadius: 6, pointHoverRadius: 8,
+    }]},
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      locale: 'es-CL',
+      scales: {
+        x: {
+          suggestedMin: firstDay - padding, suggestedMax: lastDay + padding,
+          ticks: {precision: 0, maxTicksLimit: 6, callback: value => dateLabel.format(value * DAY)},
+        },
+        y: {title: {display: true, text: variable.unit}},
+      },
+      plugins: {
+        legend: {display: false},
+        tooltip: {callbacks: {
+          title: ([{raw}]) => raw.date,
+          label: ({raw}) => `${numberLabel.format(raw.y)} ${variable.unit}`,
+          afterLabel: ({raw}) => raw.equipment,
+        }},
+      },
+    },
+  });
+}
+
+async function initReferences() {
+  const csvPath = $('reference-download').getAttribute('href');
+  for (const row of csv(await getFile(csvPath, 'text'))) {
+    const day = Date.parse(row.fecha + 'T00:00:00Z') / DAY;
+    if (!row.sitio || !Number.isFinite(day) ||
+        !Object.keys(REFERENCE_VARS).some(key => referenceValue(row, key) !== null)) continue;
+    if (!referenceRowsBySite.has(row.sitio)) referenceRowsBySite.set(row.sitio, []);
+    referenceRowsBySite.get(row.sitio).push({...row, day});
+  }
+  if (!referenceRowsBySite.size) {
+    $('reference-status').textContent = 'Aún no hay mediciones de referencia disponibles.';
+    return;
+  }
+  const options = [];
+  for (const [site, rows] of referenceRowsBySite) {
+    rows.sort((a, b) => a.day - b.day || a.hora.localeCompare(b.hora));
+    const station = stations.find(item => item.site === site);
+    options.push(new Option(station?.pilot ? station.name : station?.context ?? site, site));
+  }
+  options.sort((a, b) => a.text.localeCompare(b.text, 'es-CL'));
+  $('reference-site').replaceChildren(...options);
+  $('reference-data').hidden = false;
+  $('reference-download').hidden = false;
+  const selectedSite = stations[selected].site;
+  $('station-reference').hidden = !referenceRowsBySite.has(selectedSite);
+  showReferenceSite(referenceRowsBySite.has(selectedSite) ? selectedSite : options[0].value);
 }
 
 async function init() {
@@ -513,6 +640,11 @@ async function init() {
   setupMap();
   updateStationStatus();
   choose(0, false);
+  initReferences().catch(error => {
+    $('reference-data').hidden = true;
+    $('reference-status').textContent = 'No fue posible cargar las mediciones de referencia.';
+    console.error(error);
+  });
   $('download-all-stations').checked = false;
   $('download-by-variable').checked = false;
   $('download-all-stations').disabled = $('download-by-variable').disabled = $('download-data').disabled = false;
@@ -560,6 +692,12 @@ $('measurement-next').onclick = () => {
   renderMeasurementPage();
 };
 $('period-select').onchange = renderStation;
+$('reference-site').onchange = event => showReferenceSite(event.target.value);
+$('reference-variable').onchange = renderReference;
+$('station-reference').onclick = () => showReferenceSite(stations[selected].site);
+$('reference-download').onclick = event => {
+  if (!confirm(DOWNLOAD_NOTICE)) event.preventDefault();
+};
 $('download-all-stations').onchange = updateDownloadLabel;
 $('download-by-variable').onchange = updateDownloadLabel;
 $('download-data').onclick = downloadData;

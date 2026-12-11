@@ -51,6 +51,24 @@ En 24 horas y 7 días se muestran las mediciones individuales. En 30 días y en
 todo el historial, la línea representa el promedio diario y la banda muestra
 el mínimo y máximo de cada día.
 
+## Referencia de terreno con multiparámetro
+
+La sección «Referencia de terreno» muestra 14 mediciones puntuales de línea
+base en Carén, Trapiche, Batuco, Acúleo y Mantagua. Estas observaciones sirven
+para comparar lecturas con los sensores de las estaciones. El gráfico las
+muestra por fecha y la tabla conserva la hora cuando figura en la planilla.
+La saturación de oxígeno se muestra en % y la concentración en ppm, según
+las unidades de la planilla.
+[Planilla de origen](https://github.com/rortegamon/repodatos/blob/main/mediciones%20multi%20LBP%20y%20Mantagua%20%282025-2026%29.xlsx).
+
+El archivo [`data/multiparametro.csv`](data/multiparametro.csv) se mantiene
+manualmente. Para agregar mediciones, conserva el encabezado y agrega una fila
+por observación. Usa UTF-8, separador de coma, decimales con punto y fechas
+`AAAA-MM-DD`. Completa `sitio` con el identificador del sitio en el visor y
+`equipo` con el instrumento. Deja en blanco las variables sin medición y la
+columna `hora` cuando falte el registro horario. Si está disponible, usa
+`HH:MM:SS` en hora local. El visor ofrece este CSV en la sección de referencia.
+
 ## Exportación manual
 
 ```bash

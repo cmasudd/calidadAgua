@@ -1,0 +1,15 @@
+sitio,fecha,hora,equipo,temperatura_agua_c,orp_mv,ph,conductividad_us_cm,tds_ppm,oxigeno_disuelto_pct,oxigeno_disuelto_ppm
+trapiche,2025-10-20,,Hanna hi98195,21.92,,7.78,2719,,,
+trapiche,2025-11-05,,Hanna hi98195,19.91,,7.99,1536,,,
+trapiche,2026-02-18,,Hanna hi98195,23.76,,9.1,2459,,,
+trapiche,2026-05-15,,Hanna hi98195,14.38,,7.98,2650,,,
+trapiche,2026-09-01,17:00:00,YSI PRO,17.2,142,8.52,1257,1032,150,14.3
+caren,2025-10-20,,Hanna hi98195,21.67,,9.19,1838,,,
+caren,2025-11-05,,Hanna hi98195,21.94,,8.93,1800,,,
+caren,2026-02-17,,Hanna hi98195,23.76,,9.1,2459,,,
+caren,2026-05-15,,Hanna hi98195,14.54,,8.53,2541,,,
+caren,2026-07-30,,Hanna hi98196,12.08,,7.86,2205,1103,,
+caren,2026-09-01,11:15:00,YSI PRO,15.3,135,8.36,1112,956,75,7.2
+batuco,2026-09-02,09:55:00,YSI PRO,16.8,151,8.87,1769,1467,105,9.6
+aculeo,2026-09-01,15:00:00,YSI PRO,18.1,169,8.22,1010,814,91,8.3
+mantagua,2026-09-02,13:00:00,YSI PRO,17.4,121,8.02,879,718,107,10.3
