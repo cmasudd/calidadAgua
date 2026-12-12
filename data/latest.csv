@@ -1,14 +1,14 @@
 codigo,fecha,variable,valor
-AGUA-02,2026-12-12 07:39:38,ph,8.75
-AGUA-02,2026-12-12 07:39:38,conductividad_us_cm,1299
-AGUA-02,2026-12-12 07:39:38,temperatura_agua_c,18
-AGUA-02,2026-12-12 07:39:38,voltaje_v,10.33
-AGUA-02,2026-12-12 07:39:38,senal_csq,19
-AGUA-02,2026-12-12 07:39:38,temperatura_sistema_c,20.75
-LVAG-05,2026-12-11 21:04:31,distancia_agua_m,0
-LVAG-05,2026-12-11 21:04:31,profundidad_m,0
-LVAG-05,2026-12-11 21:04:31,voltaje_v,8.22
-LVAG-05,2026-12-11 21:04:31,senal_csq,29
-LVAG-05,2026-12-11 21:04:31,temperatura_aire_c,20.08
-LVAG-05,2026-12-11 21:04:31,humedad_aire_pct,65.67
-LVAG-05,2026-12-11 21:04:31,temperatura_sistema_c,19.75
+AGUA-02,2026-12-12 08:45:41,ph,8.6
+AGUA-02,2026-12-12 08:45:41,conductividad_us_cm,1298
+AGUA-02,2026-12-12 08:45:41,temperatura_agua_c,18
+AGUA-02,2026-12-12 08:45:41,voltaje_v,10.34
+AGUA-02,2026-12-12 08:45:41,senal_csq,18
+AGUA-02,2026-12-12 08:45:41,temperatura_sistema_c,22.25
+LVAG-05,2026-12-12 09:05:46,distancia_agua_m,0.35
+LVAG-05,2026-12-12 09:05:46,profundidad_m,0
+LVAG-05,2026-12-12 09:05:46,voltaje_v,8.22
+LVAG-05,2026-12-12 09:05:46,senal_csq,31
+LVAG-05,2026-12-12 09:05:46,temperatura_aire_c,18.53
+LVAG-05,2026-12-12 09:05:46,humedad_aire_pct,76.94
+LVAG-05,2026-12-12 09:05:46,temperatura_sistema_c,19.5
