@@ -1,10 +1,10 @@
 codigo,fecha,variable,valor
-AGUA-02,2026-12-12 08:45:41,ph,8.6
-AGUA-02,2026-12-12 08:45:41,conductividad_us_cm,1298
-AGUA-02,2026-12-12 08:45:41,temperatura_agua_c,18
-AGUA-02,2026-12-12 08:45:41,voltaje_v,10.34
-AGUA-02,2026-12-12 08:45:41,senal_csq,18
-AGUA-02,2026-12-12 08:45:41,temperatura_sistema_c,22.25
+AGUA-02,2026-12-12 09:51:47,ph,8.39
+AGUA-02,2026-12-12 09:51:47,conductividad_us_cm,1299
+AGUA-02,2026-12-12 09:51:47,temperatura_agua_c,18.25
+AGUA-02,2026-12-12 09:51:47,voltaje_v,10.33
+AGUA-02,2026-12-12 09:51:47,senal_csq,19
+AGUA-02,2026-12-12 09:51:47,temperatura_sistema_c,23.5
 LVAG-05,2026-12-12 09:05:46,distancia_agua_m,0.35
 LVAG-05,2026-12-12 09:05:46,profundidad_m,0
 LVAG-05,2026-12-12 09:05:46,voltaje_v,8.22
