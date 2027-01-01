@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "",
+  "updated_at": "2027-01-01 02:09:38",
   "timezone": "America/Santiago",
   "stations": [
     {
@@ -438,6 +438,9 @@
         ],
         "2026-12": [
           "data/LVAG-05/2026-12-part-001.csv"
+        ],
+        "2027-01": [
+          "data/LVAG-05/2027-01-part-001.csv"
         ]
       }
     }
