@@ -1,8 +1,8 @@
 codigo,fecha,variable,valor
-LVAG-05,2027-01-01 02:09:38,distancia_agua_m,0
-LVAG-05,2027-01-01 02:09:38,profundidad_m,0
-LVAG-05,2027-01-01 02:09:38,voltaje_v,5.76
-LVAG-05,2027-01-01 02:09:38,senal_csq,30
-LVAG-05,2027-01-01 02:09:38,temperatura_aire_c,18.27
-LVAG-05,2027-01-01 02:09:38,humedad_aire_pct,72.2
-LVAG-05,2027-01-01 02:09:38,temperatura_sistema_c,18
+LVAG-05,2027-01-01 20:26:20,distancia_agua_m,0
+LVAG-05,2027-01-01 20:26:20,profundidad_m,0
+LVAG-05,2027-01-01 20:26:20,voltaje_v,5.84
+LVAG-05,2027-01-01 20:26:20,senal_csq,31
+LVAG-05,2027-01-01 20:26:20,temperatura_aire_c,25.61
+LVAG-05,2027-01-01 20:26:20,humedad_aire_pct,59.79
+LVAG-05,2027-01-01 20:26:20,temperatura_sistema_c,28.25
